@@ -255,7 +255,7 @@ function App() {
   return (
     <>
       <header className="navbar">
-        <a className="brand" href="/" aria-label="security.txt home">
+        <a className="brand" href="/securitytxt/" aria-label="security.txt home">
           <img src={Logo} alt="" />
           <span>security.txt</span>
         </a>
