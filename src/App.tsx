@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ISO6391 from 'iso-639-1'
 import Penny from './assets/penny.png'
+import Logo from './assets/logo.png'
 import './App.css'
 
 const TOTAL_STEPS = 4
@@ -13,7 +14,7 @@ function StepOne() {
     <>
       <h1>Let's get started</h1>
       <p>
-        We'll generate your security.txt file in no time. Don't worry, we'll
+        We'll generate your <code>security.txt</code> file in no time. Don't worry, we'll
         guide you, step-by-step.
       </p>
       <div className="wizard-duration">
@@ -32,7 +33,7 @@ function StepTwo() {
     <>
       <h1>How does it help?</h1>
       <p>
-        A security.txt file is a simple text file where you can provide contact information to security researchers, so
+        A <code>security.txt</code> file is a simple text file where you can provide contact information to security researchers, so
         they can easily report vulnerabilities.
       </p>
       <br/>
@@ -229,25 +230,53 @@ function App() {
   const [isComplete, setIsComplete] = useState(false)
   const [contactEmail, setContactEmail] = useState('')
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([])
+  const [githubStars, setGithubStars] = useState<number | null>(null)
   const isActionDisabled = activeStep === 2 && !contactEmail.trim()
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    fetch('https://api.github.com/repos/pennyopen/securitytxt', {
+      headers: { Accept: 'application/vnd.github+json' },
+      signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Unable to load repository stars')
+        }
+        return response.json() as Promise<{ stargazers_count: number }>
+      })
+      .then((repository) => setGithubStars(repository.stargazers_count))
+      .catch(() => {})
+
+    return () => controller.abort()
+  }, [])
 
   return (
     <>
       <header className="navbar">
         <a className="brand" href="/" aria-label="security.txt home">
-          <img src="/favicons/android-chrome-192x192.png" alt="" />
+          <img src={Logo} alt="" />
           <span>security.txt</span>
         </a>
         <a
           className="github-link"
-          href="https://github.com"
+          href="https://github.com/pennyopen/securitytxt/"
           target="_blank"
           rel="noreferrer"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.68-3.76-1.32-3.76-1.32-.5-1.3-1.24-1.65-1.24-1.65-1.01-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.63 1.21 3.27.92.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.12-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.62 5.23-5.11 5.5.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" />
           </svg>
-          <span>View on GitHub</span>
+          <span>Repository</span>
+          {githubStars !== null && (
+            <span className="github-stars" aria-label={`${githubStars} stars`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />
+              </svg>
+              {new Intl.NumberFormat().format(githubStars)}
+            </span>
+          )}
         </a>
       </header>
 
@@ -340,7 +369,7 @@ function App() {
             More goodies at{' '}
             <a
               className="penny-github-link decorated-link"
-              href="https://github.com/pennyopen"
+              href="https://github.com/pennyopen/"
               target="_blank"
               rel="noreferrer"
             >
@@ -357,16 +386,7 @@ function App() {
             provide security researchers an easy way to contact you.
           </p>
           <p>
-            This tool is open source. Source code is available on{' '}
-            <a
-              className="decorated-link footer-source-link"
-              href="https://github.com/pennyopen"
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub
-            </a>
-            .
+            This tool is open source. Licensed under Apache 2.0.
           </p>
         </div>
       </footer>
